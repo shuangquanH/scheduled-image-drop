@@ -7,7 +7,7 @@
 
 用法：
   python send_daily.py                      # 正常发送（定时任务调用）
-  python send_daily.py --dry-run            # 演练：只粘贴不点发送
+  python send_daily.py --dry-run            # 演练：走完整校验，不粘贴不发送
   python send_daily.py --trial              # 试发到「文件传输助手」
   python send_daily.py --date 9-18          # 指定日期
   python send_daily.py --force              # 忽略「当天已发过」限制
@@ -462,7 +462,7 @@ def ensure_wechat(cfg, log):
             return hwnd
 
     if login_window_present():
-        raise RuntimeError(f"微信停留在登录界面，需要人工用手机扫码登录（已等待 {wait_s} 秒）")
+        raise RuntimeError(f"微信停留在登录界面，请先确认客户端已由本人登录并出现主窗口后重试（已等待 {wait_s} 秒）")
     raise RuntimeError(f"等待 {wait_s} 秒仍未出现微信主窗口，本次放弃")
 
 

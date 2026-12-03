@@ -5,7 +5,7 @@ display_name_en: Scheduled Image Drop
 description: Windows 平台定时图片投放技能。通过界面模拟操作已登录的微信客户端，按配置在指定时间把图片发给指定联系人或群聊，支持多目标、标题比对防错发、失败取证与定时任务无人值守。当用户提到「定时发早安/晚安图」「定时群发图片」「给自动发图加发送对象」或需要排查定时发图失败时调用。
 description_zh: Windows 平台定时图片投放技能。通过界面模拟操作已登录的微信客户端，按配置把图片定时发给指定联系人或群聊，支持多目标、标题比对防错发、失败取证与无人值守运行；用于定时发图需求或发送失败排查。
 description_en: A Windows scheduled image-drop skill. It drives an already signed-in desktop client through UI automation to deliver images to configured contacts or groups on a schedule, with multi-target support, title-match verification to prevent wrong sends, failure snapshots, and unattended operation. Use for scheduled image delivery and failed-run diagnosis.
-version: 1.0.0
+version: 1.0.1
 author: anbeime
 ---
 
@@ -40,7 +40,7 @@ author: anbeime
 | 防误点 | 鼠标/键盘操作前强制确认前台是微信进程，否则立即中止 |
 | 断点续发 | 记录当天发送状态，已发过的不重复发；支持 `--force` 强制重发 |
 | 失败取证 | 出错时自动保存窗口截图、全屏截图与窗口信息文本，便于复盘 |
-| 演练模式 | `--dry-run` 完整走流程但不点发送，安全验证配置 |
+| 演练模式 | `--dry-run` 走完整校验流程但不粘贴、不点发送，安全验证配置与命中位置 |
 | 试发模式 | `--trial` 只发到「文件传输助手」，验证链路 |
 | 校准模式 | `--calibrate` 自动生成某对象的标题参考图 |
 
@@ -90,7 +90,7 @@ python scripts\send_daily.py
 | 参数 | 作用 |
 | --- | --- |
 | 无参数 | 正式发送（定时任务使用） |
-| `--dry-run` | 演练：完整走流程，只粘贴不点发送 |
+| `--dry-run` | 演练：走完整校验流程，不粘贴、不点发送 |
 | `--trial` | 试发到「文件传输助手」 |
 | `--date 9-18` | 指定发送哪一天的图（格式 `M-D`） |
 | `--force` | 忽略「当天已发过」记录，强制重发 |
