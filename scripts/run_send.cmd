@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem  WeChat auto-sender -- launcher
+rem  Scheduled image drop -- launcher
 rem  Called by Windows Task Scheduler (e.g. 01:00 / 02:00 daily).
 rem  NOTE: keep this file pure ASCII. Non-ASCII comments break
 rem        cmd.exe parsing under non-UTF8 console code pages.

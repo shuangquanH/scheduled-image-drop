@@ -1,17 +1,15 @@
 ---
-name: wechat-auto-sender
-description: 微信定时自动发送图片（早安/晚安等）的 Windows 自动化技能。基于界面模拟操作已登录的微信客户端，支持多目标、图片校验、标题比对防错发、失败现场取证、定时任务无人值守。当用户提到「微信自动发送」「定时发早安/晚安图」「微信批量发图」「微信定时群发」或需要让微信每天定点自动发图片时调用。
+name: scheduled-image-drop
+display_name: 定时图片投放
+display_name_en: Scheduled Image Drop
+description: Windows 平台定时图片投放技能。通过界面模拟操作已登录的微信客户端，按配置在指定时间把图片发给指定联系人或群聊，支持多目标、标题比对防错发、失败取证与定时任务无人值守。当用户提到「定时发早安/晚安图」「定时群发图片」「给自动发图加发送对象」或需要排查定时发图失败时调用。
+description_zh: Windows 平台定时图片投放技能。通过界面模拟操作已登录的微信客户端，按配置把图片定时发给指定联系人或群聊，支持多目标、标题比对防错发、失败取证与无人值守运行；用于定时发图需求或发送失败排查。
+description_en: A Windows scheduled image-drop skill. It drives an already signed-in desktop client through UI automation to deliver images to configured contacts or groups on a schedule, with multi-target support, title-match verification to prevent wrong sends, failure snapshots, and unattended operation. Use for scheduled image delivery and failed-run diagnosis.
 version: 1.0.0
-category: 微信自动化
-tags:
-  - 微信
-  - 自动化
-  - 定时任务
 author: anbeime
-license: MIT
 ---
 
-# 微信定时自动发送图片（wechat-auto-sender）
+# 定时图片投放（scheduled-image-drop）
 
 一个跑在 Windows 上的微信「定时发图」机器人：每天到点自动打开已登录的微信，
 把指定日期的图片发给指定的人或群，发完自动恢复窗口，全程无人值守。
@@ -43,18 +41,18 @@ license: MIT
 | 断点续发 | 记录当天发送状态，已发过的不重复发；支持 `--force` 强制重发 |
 | 失败取证 | 出错时自动保存窗口截图、全屏截图与窗口信息文本，便于复盘 |
 | 演练模式 | `--dry-run` 完整走流程但不点发送，安全验证配置 |
-| 试发模式 | `--test` 只发到「文件传输助手」，验证链路 |
+| 试发模式 | `--trial` 只发到「文件传输助手」，验证链路 |
 | 校准模式 | `--calibrate` 自动生成某对象的标题参考图 |
 
 ## 三、目录结构
 
 ```
-wechat-auto-sender/
+scheduled-image-drop/
 ├── SKILL.md                 # 本文件：技能定义与调用说明
-├── README.md                # 完整文档：原理 / 安装 / 配置 / 排错 / 合规
+├── LICENSE                  # MIT 许可与版权声明
+├── 版本说明.md              # 版本与改造说明
 ├── config.example.json      # 配置模板（脱敏，复制为 config.json 后修改）
 ├── requirements.txt         # Python 依赖
-├── .gitignore
 ├── scripts/
 │   ├── send_daily.py        # 主程序
 │   └── run_send.cmd         # 启动器（供任务计划调用）
@@ -79,7 +77,7 @@ python scripts\send_daily.py --calibrate "示例群聊"
 python scripts\send_daily.py --dry-run
 
 # 5) 试发：只发到「文件传输助手」
-python scripts\send_daily.py --test
+python scripts\send_daily.py --trial
 
 # 6) 正式运行
 python scripts\send_daily.py
@@ -93,7 +91,7 @@ python scripts\send_daily.py
 | --- | --- |
 | 无参数 | 正式发送（定时任务使用） |
 | `--dry-run` | 演练：完整走流程，只粘贴不点发送 |
-| `--test` | 试发到「文件传输助手」 |
+| `--trial` | 试发到「文件传输助手」 |
 | `--date 9-18` | 指定发送哪一天的图（格式 `M-D`） |
 | `--force` | 忽略「当天已发过」记录，强制重发 |
 | `--calibrate "对象"` | 打开该对象的聊天并保存标题参考图 |
@@ -105,12 +103,12 @@ python scripts\send_daily.py
 | --- | --- |
 | `图片文件夹` / `文件名格式` / `发送类别` | 图片从哪来、怎么命名、每天发哪几类 |
 | `发送对象[]` | 每个对象含 `备注名`、`搜索关键词`、`标题参考图` |
-| `测试对象[]` | `--test` 时使用的对象（建议留「文件传输助手」） |
+| `试发对象[]` | `--trial` 时使用的对象（建议留「文件传输助手」） |
 | `微信程序` / `启动等待秒数` | 微信可执行文件路径与冷启动最长等待 |
-| `窗口位置` / `界面坐标` | 运行时把微信移到固定位置，保证点击坐标准确 |
+| `窗口位置` / `界面坐标` | 运行时把微信移到固定位置，确保点击坐标准确 |
 | `验证标题` / `标题相似度阈值` | 标题校验开关与阈值，**不要为了「提高成功率」调低** |
 | `日期口径` | `today` 用当天日期，`yesterday` 用前一天 |
-| `缺图处理` | `skip` 缺图就跳过；`latest` 用文件夹里最新一套补齐 |
+| `缺图处理` | `skip` 缺图就跳过；`newest` 用文件夹里最新一套补齐 |
 | `同一目标同一天只发一次` | 防止同一天重复打扰 |
 
 > 换电脑或改微信窗口尺寸后，必须重新校准：用 `--calibrate` 生成标题参考图，
@@ -124,7 +122,20 @@ python scripts\send_daily.py
 4. 锁屏状态下界面不可交互，程序会直接放弃本次执行（返回码 3），这是预期行为。
 5. 群发/定时消息可能触发平台风控，请控制频率，仅用于自己的账号与已授权的对象。
 
-## 八、返回码
+## 八、数据与隐私
+
+本技能在用户本机运行，产生的数据全部留在本地，不上传、不回传、不与第三方共享：
+
+| 数据 | 产生位置 | 用途 | 生命周期 |
+| --- | --- | --- | --- |
+| 标题参考图 / 输入框空参考图 | `refs/` | 发送前比对，防止发错对象与残留草稿误发 | 由 `--calibrate` 生成，用户可随时删除 |
+| 运行日志 | `logs/run_*.log`、`scripts/launcher.log` | 记录步骤、相似度与退出码，用于失败复盘 | 用户可随时删除 |
+| 窗口与全屏截图、现场文本 | `logs/shots/` | 失败时保留现场，定位当时屏幕上发生了什么 | 用户可随时删除 |
+| 发送状态 | `logs/state.json` | 同一目标同一天去重，避免重复打扰 | 用户可随时删除 |
+
+> 参考图与截图可能包含联系人昵称、群名或聊天画面，均属个人数据。请勿把 `refs/`、`logs/` 与 `config.json` 提交到公开仓库；不需要时直接删除对应目录即可，程序会在下次运行时按需重建。
+
+## 九、返回码
 
 | 返回码 | 含义 |
 | --- | --- |
@@ -133,6 +144,6 @@ python scripts\send_daily.py
 | 2 | 运行失败（配置错误、微信不可用、前置窗口失败等） |
 | 3 | 锁屏导致放弃本次执行 |
 
-## 九、详细文档
+## 十、详细文档
 
-安装细节、原理说明、坐标标注方法、定时任务配置、常见故障处置，见同目录 `README.md` 与 `docs/排错手册.md`。
+常见故障与处置见同目录 `docs/排错手册.md`；许可与版权声明见 `LICENSE`，版本与改造说明见 `版本说明.md`。

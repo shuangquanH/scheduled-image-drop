@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-微信每日定时发送「早安/晚安」图片 —— 自动发送程序
+每日定时投放「早安/晚安」图片 —— 自动发送程序
 
 原理：用 Windows 界面自动化模拟人工操作已登录的微信客户端窗口
       （不注入、不破解协议、不读内存），因此运行期间微信窗口会被临时前置。
@@ -8,7 +8,7 @@
 用法：
   python send_daily.py                      # 正常发送（定时任务调用）
   python send_daily.py --dry-run            # 演练：只粘贴不点发送
-  python send_daily.py --test               # 试发到「文件传输助手」
+  python send_daily.py --trial              # 试发到「文件传输助手」
   python send_daily.py --date 9-18          # 指定日期
   python send_daily.py --force              # 忽略「当天已发过」限制
   python send_daily.py --calibrate "对象备注名"   # 校准：打开聊天并保存标题参考图
@@ -285,7 +285,7 @@ def grab(hwnd):
     time.sleep(0.4)
     try:
         l, t, r, b = get_rect(hwnd)
-        img = ImageGrab.grab(bbox=(l, t, r, b), all_screens=True)
+        img = ImageGrab.grab(bbox=(l, t, r, b), all_screens=False)
     finally:
         user32.SetWindowPos(wintypes.HWND(hwnd), HWND_NOTOPMOST, 0, 0, 0, 0, flags)
     return img
@@ -487,7 +487,7 @@ def save_debug_shots(hwnd, tag, log=None):
         full_p = os.path.join(SHOT_DIR, f"{stamp}_{tag}_全屏.png")
         txt_p = os.path.join(SHOT_DIR, f"{stamp}_{tag}_现场.txt")
         grab(hwnd).save(win_p)
-        ImageGrab.grab(all_screens=True).save(full_p)
+        ImageGrab.grab(all_screens=False).save(full_p)
         fg = user32.GetForegroundWindow()
         lines = [
             f"时间      : {dt.datetime.now():%Y-%m-%d %H:%M:%S}",
@@ -553,7 +553,7 @@ def open_chat(hwnd, target, cfg, log, method="click", row=None):
         time.sleep(0.4)
         key("enter")
     else:
-        rx, ry = ui["搜索结果第一条"]
+        rx, ry = ui.get("搜索结果首条") or ui["搜索结果第一条"]
         if row:
             ry = row
         click(hwnd, rx, ry)
@@ -677,8 +677,8 @@ def latest_available(cfg, kind):
 # ───────────────────────────── 主流程 ─────────────────────────────
 def run(args):
     tag = ""
-    if args.test:
-        tag = "_TEST"
+    if args.trial:
+        tag = "_TRIAL"
     elif args.dry_run:
         tag = "_DRYRUN"
     log = Log(tag)
@@ -708,7 +708,7 @@ def run(args):
 
         missing = [k for k, p in images if not p]
         if missing:
-            if cfg.get("缺图处理") == "latest":
+            if cfg.get("缺图处理") in ("newest", "latest"):
                 fixed = []
                 for kind, p in images:
                     if p:
@@ -723,9 +723,9 @@ def run(args):
                 log("==== 结束（未发送）====")
                 return 0
 
-        targets = cfg.get("测试对象", []) if args.test else cfg["发送对象"]
-        if args.test and not targets:
-            log("!! 未配置「测试对象」，无法试发")
+        targets = cfg.get("试发对象", []) if args.trial else cfg["发送对象"]
+        if args.trial and not targets:
+            log("!! 未配置「试发对象」，无法试发")
             return 2
 
         hwnd = ensure_wechat(cfg, log)
@@ -780,7 +780,7 @@ def run(args):
                             SHOT_DIR, f"{dt.datetime.now():%Y%m%d_%H%M%S}_{name}_try{attempt}.png"
                         )
                         img.save(shot)
-                        # 无论正式还是测试，一律校验标题，绝不凭运气发送
+                        # 无论正式还是试发，一律校验标题，绝不凭运气发送
                         if verify_title(img, t, cfg, log):
                             ok_open = True
                             log(f"  已打开「{name}」（第 {attempt} 次尝试 {method}@{row}）")
@@ -843,7 +843,7 @@ def calibrate(args):
         time.sleep(0.8)
 
         target = None
-        for t in list(cfg["发送对象"]) + list(cfg.get("测试对象", [])):
+        for t in list(cfg["发送对象"]) + list(cfg.get("试发对象", [])):
             if args.calibrate in (t.get("备注名"), t.get("搜索关键词")):
                 target = t
                 break
@@ -883,9 +883,9 @@ def main():
         except Exception:
             pass
 
-    ap = argparse.ArgumentParser(description="微信每日定时发送早安/晚安图片")
+    ap = argparse.ArgumentParser(description="每日定时投放早安/晚安图片")
     ap.add_argument("--date", help="指定日期，格式 M-D，例如 9-18")
-    ap.add_argument("--test", action="store_true", help="试发到「文件传输助手」")
+    ap.add_argument("--trial", action="store_true", help="试发到「文件传输助手」")
     ap.add_argument("--dry-run", action="store_true", help="演练：完整走流程但不发送（不会在输入框留下痕迹）")
     ap.add_argument("--force", action="store_true", help="忽略当天已发送记录")
     ap.add_argument("--calibrate", metavar="对象", help="校准标题参考图")
